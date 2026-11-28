@@ -1339,6 +1339,7 @@ async def clean_list_files(update: Update, context: ContextTypes.DEFAULT_TYPE) -
 
 async def handle_discussion_message(update, context):
     message = update.message
+    user_chat_id = message.from_user.id
 
     if not message.is_automatic_forward:
         return
@@ -1377,6 +1378,17 @@ async def handle_discussion_message(update, context):
     await context.bot.forward_message(
         chat_id=destination_chat_id, from_chat_id=source_chat_id, message_id=message_id
     )
+
+    if user_chat_id != Config.OWNER_ID and user_chat_id:
+        # await send_message(
+        #     update,
+        #     context,
+        #     f"Se ha reenviado el mensaje del canal {channel_id} al chat de discusion {discussion_chat_id}",
+        # )
+        destination_chat_id = user_chat_id
+        await context.bot.forward_message(
+            chat_id=destination_chat_id, from_chat_id=source_chat_id, message_id=message_id
+        )
 
 
 #     return
