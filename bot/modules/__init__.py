@@ -1186,7 +1186,7 @@ async def edit_message_command(
         chat_id = update.message.reply_to_message.chat_id
         this_message_id = update.message.message_id
         # obtener el title_id de la post_items agregando validaciones en la tabla post, puede ser con un union de la tabla post_items y post, para obtener el title_id de la tabla post_items, con el chat_id y message_id del mensaje de respuesta
-        sql = f"""SELECT title_id FROM post_items WHERE post_id = (SELECT id FROM posts WHERE discussion_chat_id = {chat_id} AND discussion_message_id = {extract_message_thread_id});"""
+        sql = f"""SELECT title_id FROM posts WHERE discussion_chat_id = {chat_id} AND discussion_message_id = {extract_message_thread_id};"""
         _x = db.execute_query(sql).fetch_one()
         print(_x)
 
@@ -1208,8 +1208,11 @@ async def edit_message_command(
 
     link_origins = args[1]
     paste = args[2]
-    name = args[3] if len(args) > 3 else None
-    links_cloud = sorted(args[4:]) if len(args[4:]) >= 1 else None
+    # name = args[3] if len(args) > 3 else None
+    # extraer el nombre y cambiar el index 4 a tres
+    # links_cloud = sorted(args[4:]) if len(args[4:]) >= 1 else None
+    links_cloud = sorted(args[3:]) if len(args[3:]) >= 1 else None
+
     print(args)
 
     msg_for_send = save_links_in_db(
@@ -1217,7 +1220,7 @@ async def edit_message_command(
         link_origins=link_origins,
         paste=paste,
         links_cloud=links_cloud,
-        tag=name,
+        # tag=name,
     )
 
     if msg_forward_origin:
@@ -1251,7 +1254,8 @@ async def edit_message_command(
             context,
             update.message.reply_to_message,
             text=msg_for_send,
-            parse_mode="HTML",
+            # parse_mode="HTML",
+            parse_mode="MarkdownV2",
         )
 
     # print(args)
